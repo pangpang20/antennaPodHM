@@ -543,11 +543,14 @@ struct MainPage {
         this.buildEmptyView('暂无订阅', '点击右上角添加播客');
       } else {
         List({ space: 12 }) {
-          ForEach(this.podcasts, (podcast: Podcast) => {
-            ListItem() {
-              this.buildPodcastItem(podcast);
-            }
-          }, (podcast: Podcast) => podcast.id)
+          Repeat<Podcast>(this.podcasts)
+            .each((row: RepeatItem<Podcast>) => {
+              ListItem() {
+                this.buildPodcastItem(row);
+              }
+            })
+            .key((podcast: Podcast) => podcast.id)
+            .virtualScroll()
         }
         .width('100%')
         .layoutWeight(1)
@@ -1015,10 +1018,10 @@ struct MainPage {
    * 播客项
    */
   @Builder
-  buildPodcastItem(podcast: Podcast) {
+  buildPodcastItem(row: RepeatItem<Podcast>) {
     Row() {
       // 播客封面
-      Image(podcast.imageUrl)
+      Image(row.item.imageUrl)
         .width(80)
         .height(80)
         .borderRadius(8)
@@ -1027,18 +1030,18 @@ struct MainPage {
 
       // 播客信息
       Column() {
-        Text(podcast.title)
+        Text(row.item.title)
           .fontSize(16)
           .fontWeight(FontWeight.Medium)
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
 
-        Text(podcast.author)
+        Text(row.item.author)
           .fontSize(14)
           .fontColor($r('app.color.text_secondary'))
           .margin({ top: 4 })
 
-        Text(`${podcast.episodeCount} 集`)
+        Text(`${row.item.episodeCount} 集`)
           .fontSize(12)
           .fontColor($r('app.color.text_secondary'))
           .margin({ top: 4 })
@@ -1052,10 +1055,10 @@ struct MainPage {
     .backgroundColor($r('app.color.background_card'))
     .borderRadius(8)
     .onClick(() => {
-      console.info(`[MainPage] Podcast: ${podcast.title}`);
+      console.info(`[MainPage] Podcast: ${row.item.title}`);
       // 跳转到播客详情页
       const params = new RouteParams();
-      params.podcastId = podcast.id;
+      params.podcastId = row.item.id;
       UIUtils.pushUrl('pages/PodcastDetailPage', params);
     })
   }
